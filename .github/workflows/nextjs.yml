@@ -12,11 +12,11 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -40,3 +40,27 @@ jobs:
           path: site
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+      - name: Check the published portfolio and its assets
+        timeout-minutes: 6
+        shell: bash
+        run: |
+          set -eu
+          base='https://sridharpatel735.github.io/Portfolio/'
+          check() {
+            local file="$1" path="$1" tmp="$RUNNER_TEMP/pages-check"
+            if [[ "$file" == index.html ]]; then path=""; fi
+            for delay in 0 5 10 15 30 45 60; do
+              sleep "$delay"
+              if curl -fsSL --proto '=https' --connect-timeout 8 --max-time 20 \
+                "${base}${path}?release=${GITHUB_SHA}" -o "$tmp" && cmp -s "site/$file" "$tmp"; then
+                echo "Verified $file"
+                return 0
+              fi
+            done
+            echo "::error::Pages did not serve the expected version of $file"
+            return 1
+          }
+          check index.html
+          for file in site/*.* site/fonts/*; do
+            [[ "$file" == site/index.html ]] || check "${file#site/}"
+          done
