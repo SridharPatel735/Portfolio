@@ -1,4 +1,4 @@
-name: Deploy portfolio via Actions (manual fallback)
+name: Deploy portfolio
 
 on:
   workflow_dispatch:
@@ -23,7 +23,7 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: site
-      - name: Verify static files
+      - name: Check site files
         working-directory: site
         run: |
           set -eu
@@ -38,7 +38,7 @@ jobs:
           path: site
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
-      - name: Check the published portfolio and its assets
+      - name: Check live site
         timeout-minutes: 6
         shell: bash
         run: |
