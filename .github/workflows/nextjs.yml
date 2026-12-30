@@ -1,20 +1,61 @@
 name: Deploy portfolio
+run-name: ${{ github.event_name == 'push' && 'Check portfolio files' || 'Deploy updated portfolio' }}
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - site/**
+      - .github/workflows/nextjs.yml
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Runner
+        type: choice
+        options: [ubuntu-slim, windows-2025, ubuntu-latest]
+        required: true
+        default: ubuntu-slim
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
 
 jobs:
+  check:
+    if: github.event_name == 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-slim, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - name: Check runner
+        run: echo "Ready"
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: site
+      - name: Check site files
+        working-directory: site
+        shell: bash
+        run: |
+          set -eu
+          for file in index.html base.css ember.css data.js core.js ember.js objects.png sridhar.webp fonts/{dm,dmb,mono,tall}.ttf; do
+            test -s "$file"
+          done
+          for script in *.js; do node --check "$script"; done
+
   deploy:
-    runs-on: ubuntu-24.04-arm
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ${{ inputs.runner || 'ubuntu-slim' }}
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: portfolio-release
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
