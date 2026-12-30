@@ -1,61 +1,60 @@
 name: Deploy portfolio
-run-name: ${{ github.event_name == 'push' && 'Check portfolio files' || 'Deploy updated portfolio' }}
+run-name: Deploy updated portfolio
 
 on:
   push:
     branches: [main]
-    paths:
-      - site/**
-      - .github/workflows/nextjs.yml
+    paths: ['site/**']
   workflow_dispatch:
     inputs:
       runner:
         description: Runner
         type: choice
-        options: [ubuntu-slim, windows-2025, ubuntu-latest]
-        required: true
-        default: ubuntu-slim
+        options: [ubuntu-latest, macos-15]
+        default: ubuntu-latest
 
 permissions:
   contents: read
 
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
-  check:
-    if: github.event_name == 'push'
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-slim, windows-2025]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 5
+  build:
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
     steps:
-      - name: Check runner
-        run: echo "Ready"
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
           sparse-checkout: site
-      - name: Check site files
-        working-directory: site
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
+      - name: Check and package site
         shell: bash
         run: |
           set -eu
           for file in index.html base.css ember.css data.js core.js ember.js objects.png sridhar.webp fonts/{dm,dmb,mono,tall}.ttf; do
-            test -s "$file"
+            test -s "site/$file"
           done
-          for script in *.js; do node --check "$script"; done
+          for script in site/*.js; do node --check "$script"; done
+          mkdir -p dist
+          cp -R site/. dist/
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        with:
+          path: ./dist
 
   deploy:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-    runs-on: ${{ inputs.runner || 'ubuntu-slim' }}
-    timeout-minutes: 12
+    needs: build
+    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    timeout-minutes: 15
     permissions:
       contents: read
       pages: write
       id-token: write
-    concurrency:
-      group: portfolio-release
-      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -64,19 +63,6 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: site
-      - name: Check site files
-        working-directory: site
-        run: |
-          set -eu
-          for file in index.html base.css ember.css data.js core.js ember.js objects.png sridhar.webp fonts/{dm,dmb,mono,tall}.ttf; do
-            test -s "$file"
-          done
-          for script in *.js; do node --check "$script"; done
-        shell: bash
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
-        with:
-          path: site
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
       - name: Check live site
