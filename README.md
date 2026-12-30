@@ -2,7 +2,7 @@
 
 [View the portfolio](https://sridharpatel735.github.io/Portfolio/)
 
-The live site is in [`site/`](site/). It uses HTML, CSS, JavaScript, Canvas and SVG, with local fonts and images. The original Next.js source remains in this repository for reference.
+The site source is in [`site/`](site/). It uses HTML, CSS, JavaScript, Canvas and SVG, with local fonts and images. The original Next.js source remains in this repository for reference.
 
 ## Local preview
 
@@ -15,6 +15,8 @@ Open `site/index.html` in a browser, or run `python -m http.server 8000 --direct
 - [base.css](site/base.css) and [ember.css](site/ember.css) define typography, visual styles and responsive layout.
 - Use relative paths for local assets so they load under `/Portfolio/`.
 
-Pushing to `main` runs the [Pages workflow](.github/workflows/nextjs.yml). It checks the scripts and required files, then publishes only `site/`. No package installation or application build is required.
+GitHub Pages publishes the [`gh-pages` branch](https://github.com/SridharPatel735/Portfolio/tree/gh-pages) from `/(root)`. To publish an update, copy the contents of `site/` to the root of that branch, keep `.nojekyll`, then commit and push the branch. The Pages source stays the same for future releases. No package installation or application build is required.
+
+The [custom workflow](.github/workflows/nextjs.yml) is a manual fallback for use only if the Pages source is switched back to GitHub Actions. Pushing to `main` alone leaves the published branch unchanged.
 
 Font licenses are included in [site/fonts](site/fonts/).
