@@ -4,14 +4,10 @@ run-name: Deploy updated portfolio
 on:
   push:
     branches: [main]
-    paths: ['site/**']
+    paths:
+      - 'site/**'
+      - '.github/workflows/nextjs.yml'
   workflow_dispatch:
-    inputs:
-      runner:
-        description: Runner
-        type: choice
-        options: [ubuntu-latest, macos-15]
-        default: ubuntu-latest
 
 permissions:
   contents: read
@@ -22,7 +18,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    runs-on: ubuntu-22.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -49,7 +45,7 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    runs-on: ubuntu-22.04
     timeout-minutes: 15
     permissions:
       contents: read
