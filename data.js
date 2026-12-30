@@ -56,8 +56,8 @@ const P=[
  {
   "name": "Portfolio website",
   "category": "Web & tools",
-  "desc": "A previous version of my portfolio. I used Next.js and TypeScript for the pages, with a 3D globe and canvas animations for the interactive sections.",
-  "stack": "Next.js · TypeScript · Tailwind CSS · Three.js",
+  "desc": "I built this site to share my projects and work experience. You can search my repositories or scroll through the timeline to see what I worked on each year.",
+  "stack": "HTML · CSS · JavaScript · Canvas · SVG",
   "meta": "Portfolio · Repository 2024",
   "url": "https://github.com/SridharPatel735/Portfolio",
   "year": "2024"
