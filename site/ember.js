@@ -58,7 +58,7 @@ const secNav=list(labels,(n,i)=>`<a href="#${ids[i]}">${n}</a>`)
 const timelineAll=list(J,([date,name,role],i)=>`<button data-year="${i}"><time>${date}</time><strong>${name}</strong><span>${role}</span></button>`)
 mount(`<section id="intro" class="hero panel">
 <div class="paper"></div><header class="row"><div class="wrap brand">${logo}<span class="mono wide">Sridhar Patel</span></div><div class="navside">${nav()}${searchKey}</div></header>
-<div class="lead"><div data-reveal class="mono">Full-stack software engineer</div>
+<div class="lead"><div data-reveal class="mono">Full-Stack Developer</div>
 <h1 class="display" data-reveal>Sridhar<br>Patel<em>.</em></h1>
 <div class="wrap" data-reveal><a class="act" href="#projects">Explore work</a><a class="simple" href="#journey">My journey</a></div></div>
 <canvas id="fold" role="button" aria-label="Switch engineering focus" tabindex="0"></canvas>

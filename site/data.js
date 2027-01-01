@@ -333,5 +333,5 @@ const J=[
 ['2023','321GoCheck','Full Stack Developer Intern','From May through August, I built Python automations and front-end prototypes. I worked with the team to document the interfaces and resolve project blockers.'],
 ['2024','Extern','Web3 Security Data Analytics','In August and September, I labelled smart contract vulnerability data, explored clustering and researched how Web3 security companies classify risk.'],
 ['2025','Graduation','Western University','I finished my software engineering degree. For our GeneScope capstone, I built a workflow that shows what happens after someone uploads a genomic dataset.'],
-['Now','Full-stack engineer','September 2025 – present','I build React interfaces and FastAPI services, manage access to shared data and automate checks before each release.']]
+['Now','Full-Stack Developer','September 2025 – present','I build React interfaces and FastAPI services, manage access to shared data and automate checks before each release.']]
 const Y=J.map(a=>a[0]),GH='https://github.com/SridharPatel735',LI='https://www.linkedin.com/in/sridhar-patel-6384a122b/'
